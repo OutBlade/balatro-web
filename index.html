@@ -6,8 +6,8 @@
 
   <!-- ── SEO ─────────────────────────────────────────────────── -->
   <title>Balatro GBA – Play in Browser</title>
-  <meta name="description" content="Play the Balatro GBA fan demake directly in your browser. No download, no install – just click and play. Works on PC and mobile." />
-  <meta name="keywords" content="Balatro, GBA, Game Boy Advance, browser game, card game, roguelike, fan game, play online" />
+  <meta name="description" content="Play the Balatro GBA fan demake directly in your browser. No download, no install – just click and play. Works on PC, Chromebook and mobile." />
+  <meta name="keywords" content="Balatro, GBA, Game Boy Advance, browser game, card game, roguelike, fan game, play online, Chromebook" />
   <link rel="canonical" href="https://outblade.github.io/balatro-web/" />
 
   <!-- ── Open Graph (Discord, Twitter, WhatsApp previews) ─────── -->
@@ -21,8 +21,8 @@
   <meta name="twitter:description" content="Play the Balatro GBA fan demake in your browser. No download needed." />
   <meta name="twitter:image"      content="https://outblade.github.io/balatro-web/social.png" />
 
-  <!-- ── Emulator styles ──────────────────────────────────────── -->
-  <link rel="stylesheet" href="https://cdn.emulatorjs.org/4.2.3/data/emulator.min.css" />
+  <!-- ── Emulator styles (self-hosted, so school and work filters that block CDNs don't break the game) ── -->
+  <link rel="stylesheet" href="emulatorjs/4.2.3/data/emulator.min.css" />
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,57 +31,131 @@
       background: #000;
       overflow: hidden;
       touch-action: none;
+      font-family: 'Segoe UI', system-ui, sans-serif;
     }
 
     /* ── Emulator fills viewport ────────────────────────────── */
     #game { position: fixed; inset: 0; width: 100vw; height: 100vh; }
 
-    #version-link {
-      position: fixed; top: 10px; left: 10px; z-index: 9999;
-      padding: 6px 9px; border-radius: 6px;
+    .chip {
+      position: fixed; top: 10px; z-index: 9999;
+      padding: 6px 10px; border-radius: 6px;
       color: #e8a838; background: rgba(10,10,22,0.8);
-      font: 0.72rem 'Segoe UI', sans-serif; text-decoration: none;
+      border: 1px solid rgba(232,168,56,0.35);
+      font: 600 0.72rem 'Segoe UI', system-ui, sans-serif;
+      text-decoration: none; cursor: pointer; user-select: none;
+      opacity: 0.7; transition: opacity 0.15s, background 0.15s;
     }
-    #version-link:hover { text-decoration: underline; }
+    .chip:hover, .chip:focus-visible { opacity: 1; background: rgba(232,168,56,0.18); }
+    #version-link { left: 10px; }
+    #btn-help { right: 64px; }
+    #btn-fs { right: 10px; }
 
-    /* ── Fullscreen button (top-right) ──────────────────────── */
-    #btn-fs {
-      position: fixed; top: 10px; right: 10px; z-index: 9999;
-      background: rgba(10,10,22,0.7);
-      border: 1px solid rgba(232,168,56,0.4);
-      border-radius: 6px; padding: 5px 12px;
-      color: #e8a838; font: 700 0.72rem 'Segoe UI', sans-serif;
-      cursor: pointer; user-select: none; letter-spacing: 1px;
-      transition: background 0.15s, opacity 0.15s;
-      opacity: 0.6;
+    /* ── Controls card ──────────────────────────────────────── */
+    #help, #problem {
+      position: fixed; inset: 0; z-index: 10000;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.72); padding: 16px;
     }
-    #btn-fs:hover { background: rgba(232,168,56,0.2); opacity: 1; }
+    #help[hidden], #problem[hidden] { display: none; }
+    .card {
+      width: min(560px, 100%); max-height: 100%; overflow: auto;
+      background: #12121f; color: #e9e6dd;
+      border: 1px solid rgba(232,168,56,0.4); border-radius: 10px;
+      padding: 20px 22px; font-size: 0.9rem; line-height: 1.45;
+    }
+    .card h2 { color: #e8a838; font-size: 1rem; letter-spacing: 0.04em; margin-bottom: 12px; }
+    .card table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+    .card td { padding: 4px 0; vertical-align: top; }
+    .card td:first-child { width: 46%; white-space: nowrap; }
+    kbd {
+      display: inline-block; min-width: 1.6em; padding: 1px 6px; margin: 0 2px 2px 0;
+      border: 1px solid #4a4a63; border-bottom-width: 2px; border-radius: 4px;
+      background: #1c1c2e; color: #fff; font: 600 0.78rem ui-monospace, Consolas, monospace;
+      text-align: center;
+    }
+    .alt { color: #8f8ba3; }
+    .card p { margin-bottom: 8px; }
+    .card .foot { color: #8f8ba3; font-size: 0.8rem; margin-top: 10px; }
+    .card a { color: #e8a838; }
+    .card button {
+      margin-top: 6px; padding: 7px 16px; border-radius: 6px; cursor: pointer;
+      background: #e8a838; color: #12121f; border: 0; font-weight: 700;
+    }
   </style>
 </head>
 <body>
 
 <div id="game"></div>
-<a id="version-link" href="https://github.com/OutBlade/balatro-web#controls" target="_blank" rel="noopener noreferrer">v0.2.2 · Controls &amp; saves</a>
-<button id="btn-fs" type="button" title="Fullscreen (F / F11)" aria-label="Toggle fullscreen">&#9974; FS</button>
+<a id="version-link" class="chip" href="https://github.com/OutBlade/balatro-web#controls" target="_blank" rel="noopener noreferrer">v0.2.3</a>
+<button id="btn-help" class="chip" type="button" title="Controls (H)" aria-label="Show controls">? Controls</button>
+<button id="btn-fs" class="chip" type="button" title="Fullscreen (F / F11)" aria-label="Toggle fullscreen">&#9974; FS</button>
 
-<!-- EmulatorJS (individual scripts to bypass min.js abort bug) -->
-<script src="https://cdn.emulatorjs.org/4.2.3/data/src/emulator.js"></script>
-<script src="https://cdn.emulatorjs.org/4.2.3/data/src/nipplejs.js"></script>
-<script src="https://cdn.emulatorjs.org/4.2.3/data/src/shaders.js"></script>
-<script src="https://cdn.emulatorjs.org/4.2.3/data/src/storage.js"></script>
-<script src="https://cdn.emulatorjs.org/4.2.3/data/src/gamepad.js"></script>
-<script src="https://cdn.emulatorjs.org/4.2.3/data/src/GameManager.js"></script>
-<script src="https://cdn.emulatorjs.org/4.2.3/data/src/socket.io.min.js"></script>
-<script src="https://cdn.emulatorjs.org/4.2.3/data/src/compression.js"></script>
+<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div class="card">
+    <h2 id="help-title">CONTROLS</h2>
+    <table>
+      <tr><td><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></td><td>Move the cursor</td></tr>
+      <tr><td><kbd>Space</kbd> <span class="alt">or</span> <kbd>X</kbd></td><td>Select a card (A)</td></tr>
+      <tr><td><kbd>Esc</kbd> <span class="alt">or</span> <kbd>Z</kbd></td><td>Deselect (B)</td></tr>
+      <tr><td><kbd>Enter</kbd> <span class="alt">or</span> <kbd>A</kbd></td><td>Play hand, sell joker (L)</td></tr>
+      <tr><td><kbd>Backspace</kbd> <span class="alt">or</span> <kbd>S</kbd></td><td>Discard (R)</td></tr>
+      <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd></td><td>Start / Select</td></tr>
+      <tr><td><kbd>F</kbd> &nbsp;<kbd>H</kbd></td><td>Fullscreen, this card</td></tr>
+    </table>
+    <p><b>Sell a joker:</b> press <kbd>&uarr;</kbd> to reach the joker row, highlight it, press <kbd>Enter</kbd>.</p>
+    <p><b>Move a joker or card:</b> highlight it, hold <kbd>Space</kbd>, use the arrows.</p>
+    <p><b>Read a shop joker:</b> highlight it and hold <kbd>Esc</kbd>.</p>
+    <p class="foot">Gamepads work out of the box. On phones, the touch buttons appear on screen.
+      Runs are not saved automatically: use <b>Save State</b> in the emulator toolbar before you leave.</p>
+    <button type="button" id="help-close">Play</button>
+  </div>
+</div>
+
+<div id="problem" role="alertdialog" aria-labelledby="problem-title" hidden>
+  <div class="card">
+    <h2 id="problem-title">THE GAME DID NOT START</h2>
+    <p id="problem-reason"></p>
+    <table id="problem-checks"></table>
+    <p class="foot">On a school or work Chromebook, the network or device policy may block games, WebAssembly or WebGL.
+      If the checks above pass and it still fails, please
+      <a href="https://github.com/OutBlade/balatro-web/issues/new" target="_blank" rel="noopener noreferrer">open an issue</a>
+      and paste this card.</p>
+    <button type="button" onclick="location.reload()">Reload</button>
+  </div>
+</div>
+
+<!-- EmulatorJS 4.2.3, self-hosted (individual scripts to bypass the min.js abort bug) -->
+<script>window.__ejsFailed = [];</script>
+<script src="emulatorjs/4.2.3/data/src/emulator.js"     onerror="__ejsFailed.push(this.src)"></script>
+<script src="emulatorjs/4.2.3/data/src/nipplejs.js"     onerror="__ejsFailed.push(this.src)"></script>
+<script src="emulatorjs/4.2.3/data/src/shaders.js"      onerror="__ejsFailed.push(this.src)"></script>
+<script src="emulatorjs/4.2.3/data/src/storage.js"      onerror="__ejsFailed.push(this.src)"></script>
+<script src="emulatorjs/4.2.3/data/src/gamepad.js"      onerror="__ejsFailed.push(this.src)"></script>
+<script src="emulatorjs/4.2.3/data/src/GameManager.js"  onerror="__ejsFailed.push(this.src)"></script>
+<script src="emulatorjs/4.2.3/data/src/socket.io.min.js" onerror="__ejsFailed.push(this.src)"></script>
+<script src="emulatorjs/4.2.3/data/src/compression.js"  onerror="__ejsFailed.push(this.src)"></script>
 
 <script>
-// Let EmulatorJS preserve the full 3:2 game image, including after a resize.
-// Keep the old filename and save namespace available for existing v1.1 states.
-var legacyVersion = new URLSearchParams(window.location.search).get('version') === '1.1';
-var romVersion = legacyVersion ? '1.1' : '0.2.2';
-document.getElementById('version-link').textContent = 'v' + romVersion + ' · Controls & saves';
+// ── ROM versions ────────────────────────────────────────────────
+// Each version keeps its own filename, so its cache and save-state namespace stay separate.
+// Older versions stay reachable for old save states: ?version=0.2.2 or ?version=1.1
+var ROMS = { '0.2.3': 'balatro-gba-0.2.3.gba', '0.2.2': 'balatro-gba-0.2.2.gba', '1.1': 'balatro-gba.gba' };
+var LATEST = '0.2.3';
+var requested = new URLSearchParams(window.location.search).get('version');
+var romVersion = ROMS[requested] ? requested : LATEST;
+document.getElementById('version-link').textContent = 'v' + romVersion + (romVersion === LATEST ? '' : ' (old)');
 
-// ── Fullscreen (F / F11 / button) ──────────────────────────────
+var gameEl = document.getElementById('game');
+var helpEl = document.getElementById('help');
+var emu = null;
+var started = false;
+
+// ── Storage (may be blocked in private windows or by policy) ────
+function remember(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+function recall(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+
+// ── Fullscreen (F / F11 / button) ───────────────────────────────
 async function toggleFS() {
   try {
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -94,38 +168,142 @@ async function toggleFS() {
   }
 }
 document.getElementById('btn-fs').hidden = !document.fullscreenEnabled;
-document.addEventListener('keydown', function (e) {
-  if (e.key === 'f' || e.key === 'F' || e.key === 'F11') {
-    e.preventDefault();
-    toggleFS();
-  }
-});
+
+// ── Controls card ───────────────────────────────────────────────
+function setHelp(open) {
+  helpEl.hidden = !open;
+  if (open) document.getElementById('help-close').focus();
+  else remember('balatro-web:help-seen', '1');
+}
+document.getElementById('btn-help').addEventListener('click', function () { setHelp(helpEl.hidden); });
+document.getElementById('help-close').addEventListener('click', function () { setHelp(false); });
+helpEl.addEventListener('click', function (e) { if (e.target === helpEl) setHelp(false); });
 document.getElementById('btn-fs').addEventListener('click', toggleFS);
 
-// ── Start emulator ──────────────────────────────────────────────
-window.EJS_emulator = new EmulatorJS('#game', {
-  gameUrl:     legacyVersion ? 'balatro-gba.gba' : 'balatro-gba-0.2.2.gba',
-  dataPath:    'https://cdn.emulatorjs.org/4.2.3/data/',
-  system:      'mgba',
-  color:       '#e8a838',
-  startOnLoad: true,
-  defaultControllers: {
-    0: {
-      0: { value: 'escape',      value2: 'BUTTON_2'            }, // B      = Esc
-      2: { value: 'shift',       value2: 'SELECT'              }, // Select = Shift
-      3: { value: 'tab',         value2: 'START'               }, // Start  = Tab
-      4: { value: 'up arrow',    value2: 'DPAD_UP'             },
-      5: { value: 'down arrow',  value2: 'DPAD_DOWN'           },
-      6: { value: 'left arrow',  value2: 'DPAD_LEFT'           },
-      7: { value: 'right arrow', value2: 'DPAD_RIGHT'          },
-      8: { value: 'space',      value2: 'BUTTON_1'            }, // A = Space
-      10: { value: 'enter',     value2: 'LEFT_TOP_SHOULDER'   }, // L = Enter (Play Hand)
-      11: { value: 'backspace', value2: 'RIGHT_TOP_SHOULDER'  }  // R = Backspace (Discard)
-    },
-    1: {}, 2: {}, 3: {}
-  }
-});
+// Show the card once on desktop. Touch devices get the on-screen buttons instead.
+var touchFirst = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+if (!touchFirst && !recall('balatro-web:help-seen')) setHelp(true);
 
+// ── Keyboard ────────────────────────────────────────────────────
+// GBA button indices used by EmulatorJS.
+var BTN = { B: 0, SELECT: 2, START: 3, A: 8, L: 10, R: 11 };
+// Classic mGBA keys as second bindings, next to the Steam-like layout.
+var ALIASES = { 88: BTN.A, 90: BTN.B, 65: BTN.L, 83: BTN.R }; // X, Z, A, S
+
+function emulatorBusy() {
+  // Same checks EmulatorJS makes before it accepts game input.
+  return !emu || !emu.started || !emu.settingsMenu || emu.settingsMenu.style.display !== 'none' ||
+         (emu.isPopupOpen && emu.isPopupOpen());
+}
+function boundByUser(keyCode) {
+  var c = emu && emu.controls && emu.controls[0];
+  if (!c) return false;
+  return Object.keys(c).some(function (k) { return c[k] && c[k].value === keyCode; });
+}
+
+window.addEventListener('keydown', onKey, true);
+window.addEventListener('keyup', onKey, true);
+
+function onKey(e) {
+  var down = e.type === 'keydown';
+
+  // While the card is open it takes the keyboard, so Esc does not also press B.
+  if (!helpEl.hidden) {
+    if (down && (e.key === 'Escape' || e.key === 'h' || e.key === 'H' || e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      setHelp(false);
+    }
+    e.stopPropagation();
+    return;
+  }
+
+  if (down && !e.repeat && (e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault(); e.stopPropagation(); setHelp(true); return;
+  }
+  if (down && (e.key === 'f' || e.key === 'F' || e.key === 'F11')) {
+    e.preventDefault(); toggleFS(); return;
+  }
+
+  if (emulatorBusy()) return;
+
+  if (ALIASES.hasOwnProperty(e.keyCode) && !boundByUser(e.keyCode)) {
+    e.preventDefault(); e.stopPropagation();
+    if (!e.repeat) emu.gameManager.simulateInput(0, ALIASES[e.keyCode], down ? 1 : 0);
+    return;
+  }
+
+  // EmulatorJS only listens inside #game. After clicking a button on this page, or before the
+  // first click, focus is elsewhere and keys would be dropped. Hand them over instead.
+  if (!gameEl.contains(e.target)) emu.keyChange(e);
+}
+
+// ── Start-up checks ─────────────────────────────────────────────
+function checks() {
+  var gl = false, gl2 = false;
+  try {
+    var c = document.createElement('canvas');
+    gl = !!(c.getContext('webgl') || c.getContext('experimental-webgl'));
+    gl2 = !!document.createElement('canvas').getContext('webgl2');
+  } catch (e) {}
+  return [
+    ['Emulator files', window.__ejsFailed.length ? 'blocked: ' + window.__ejsFailed.length + ' file(s)' : (typeof EmulatorJS === 'function' ? 'loaded' : 'missing')],
+    ['WebAssembly', typeof WebAssembly === 'object' ? 'yes' : 'no'],
+    ['WebGL', gl ? (gl2 ? 'WebGL 2' : 'WebGL 1') : 'no'],
+    ['Browser', navigator.userAgent.replace(/^Mozilla\/5\.0 /, '')]
+  ];
+}
+function showProblem(reason) {
+  if (started) return;
+  document.getElementById('problem-reason').textContent = reason;
+  var t = document.getElementById('problem-checks');
+  t.innerHTML = '';
+  checks().forEach(function (row) {
+    var tr = t.insertRow();
+    tr.insertCell().textContent = row[0];
+    tr.insertCell().textContent = row[1];
+  });
+  helpEl.hidden = true;
+  document.getElementById('problem').hidden = false;
+}
+
+// ── Start emulator ──────────────────────────────────────────────
+if (typeof EmulatorJS !== 'function') {
+  showProblem('The emulator files could not be loaded. Something between you and outblade.github.io is blocking them.');
+} else if (typeof WebAssembly !== 'object') {
+  showProblem('This browser has WebAssembly turned off, which the emulator needs.');
+} else {
+  try {
+    emu = window.EJS_emulator = new EmulatorJS('#game', {
+      gameUrl:     ROMS[romVersion],
+      dataPath:    'emulatorjs/4.2.3/data/',
+      system:      'mgba',
+      color:       '#e8a838',
+      startOnLoad: true,
+      defaultControllers: {
+        0: {
+          0: { value: 'escape',      value2: 'BUTTON_2'            }, // B      = Esc
+          2: { value: 'shift',       value2: 'SELECT'              }, // Select = Shift
+          3: { value: 'tab',         value2: 'START'               }, // Start  = Tab
+          4: { value: 'up arrow',    value2: 'DPAD_UP'             },
+          5: { value: 'down arrow',  value2: 'DPAD_DOWN'           },
+          6: { value: 'left arrow',  value2: 'DPAD_LEFT'           },
+          7: { value: 'right arrow', value2: 'DPAD_RIGHT'          },
+          8: { value: 'space',      value2: 'BUTTON_1'            }, // A = Space
+          10: { value: 'enter',     value2: 'LEFT_TOP_SHOULDER'   }, // L = Enter (Play Hand)
+          11: { value: 'backspace', value2: 'RIGHT_TOP_SHOULDER'  }  // R = Backspace (Discard)
+        },
+        1: {}, 2: {}, 3: {}
+      }
+    });
+    emu.on('start', function () { started = true; document.getElementById('problem').hidden = true; });
+    // The ROM and core are ~6 MB together. 45 s covers slow connections without leaving people on a black screen.
+    setTimeout(function () {
+      showProblem('The game has not started after 45 seconds. The download may be blocked or very slow.');
+    }, 45000);
+  } catch (error) {
+    showProblem('The emulator stopped with an error: ' + (error && error.message ? error.message : error));
+  }
+}
 </script>
 
 </body>

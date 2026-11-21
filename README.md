@@ -26,20 +26,24 @@ Balatro is the poker roguelike everyone is hooked on. The community built an imp
 **[outblade.github.io/balatro-web](https://outblade.github.io/balatro-web/)**
 
 - **Zero setup** - runs entirely in the browser via WebAssembly
-- **Works everywhere** - PC, Mac, Android, iOS
+- **Works everywhere** - PC, Mac, Chromebook, Android, iOS
 - **Save states** - use the emulator's Save State / Load State controls to continue a run
 - **Fullscreen with the whole game visible** - preserves the GBA's 3:2 picture without cropping
 - **Touch controls on mobile** - built into EmulatorJS
 
 ---
 
-## Updated to GBALATRO v0.2.2
+## Updated to GBALATRO v0.2.3
 
-The browser edition now uses the [stable v0.2.2 ROM](https://github.com/GBALATRO/balatro-gba/releases/tag/v0.2.2), released August 11, 2026. Upstream changed its version numbering: **v0.2.2 is newer than the previous v1.1**.
+The browser edition runs the [v0.2.3 hotfix](https://github.com/GBALATRO/balatro-gba/releases/tag/v0.2.3) (October 10, 2026). It fixes the game getting stuck on start-up on some platforms because of SRAM writes, on top of everything in [v0.2.2](https://github.com/GBALATRO/balatro-gba/releases/tag/v0.2.2): shop joker descriptions, high-contrast and large-font cards, saved audio and readability settings, the completed main theme, better seeded runs and an expanded game-over screen.
 
-Changes since the previously bundled ROM include shop joker descriptions, high-contrast and large-font cards, saved audio/readability settings, the completed main theme, improved seeded runs, an expanded game-over screen, and bug fixes.
+What changed in the browser wrapper:
 
-The browser wrapper also fixes the A/L/R mappings, pins EmulatorJS to 4.2.3, and keeps the complete game image visible when the window is resized. The versioned ROM filename gives the new release its own cache and save-state name.
+- **Works on locked-down Chromebooks and networks.** EmulatorJS is now served from this site instead of a CDN, so a filter that blocks `cdn.emulatorjs.org` no longer leaves a black screen.
+- **No more silent black screen.** If the game cannot start, the page says why and checks WebAssembly, WebGL and the emulator files for you.
+- **Keys work right away.** Before, key presses were dropped until you clicked into the game, and again after clicking the fullscreen button.
+- **Second key layout.** Classic emulator keys (`X` `Z` `A` `S`) work next to the Steam-like layout.
+- **Controls card.** Press `H` or the **? Controls** button in game. It opens once on your first visit.
 
 This is still a limited fan demake with 52 jokers. Native run loading and boss-blind effects are not complete in this release.
 
@@ -47,18 +51,19 @@ This is still a limited fan demake with 52 jokers. Native run loading and boss-b
 
 ## Controls
 
-| Key | GBA Button | Action |
-|-----|-----------|--------|
-| `Arrow keys` | D-Pad | Navigate menus / move cursor |
-| `Space` | A | Select / confirm card |
-| `Escape` | B | Deselect cards; hold over a shop joker to read its description |
-| `Enter` | L | Play Hand / **Sell Joker** |
-| `Backspace` | R | Discard |
-| `Shift` | Select | GBA Select |
-| `Tab` | Start | GBA Start |
-| `F` or `F11` | - | Toggle fullscreen |
+| Key | Also | GBA Button | Action |
+|-----|------|-----------|--------|
+| `Arrow keys` | | D-Pad | Navigate menus / move cursor |
+| `Space` | `X` | A | Select / confirm card |
+| `Escape` | `Z` | B | Deselect cards; hold over a shop joker to read its description |
+| `Enter` | `A` | L | Play Hand / **Sell Joker** |
+| `Backspace` | `S` | R | Discard |
+| `Shift` | | Select | GBA Select |
+| `Tab` | | Start | GBA Start |
+| `F` or `F11` | | - | Toggle fullscreen |
+| `H` | | - | Show the controls card |
 
-The bindings are designed to feel close to the Steam version: `Enter` to play, `Backspace` to discard, arrow keys to navigate.
+The main bindings feel close to the Steam version: `Enter` to play, `Backspace` to discard, arrow keys to navigate. The second column is the classic mGBA layout. Gamepads work without setup.
 
 ### Selling and moving jokers
 
@@ -80,13 +85,13 @@ Native game saving currently preserves options; it does **not** provide a workin
 
 **Export Save File** exports the game's SRAM data, which is different from a full emulator state and is not a replacement for saving your run.
 
-States from v1.1 are not guaranteed to work in v0.2.2. Use the [previous v1.1 browser version](https://outblade.github.io/balatro-web/?version=1.1) for old states. The old ROM filename and browser save namespace are retained; this update does not migrate or delete previous saves.
+Save states are tied to the ROM version. Older versions stay available for old states: [v0.2.2](https://outblade.github.io/balatro-web/?version=0.2.2) and [v1.1](https://outblade.github.io/balatro-web/?version=1.1). Each version keeps its own filename and browser save namespace; updates do not migrate or delete previous saves.
 
 ---
 
 ## Android APK
 
-The existing Android APK is a separate legacy download. It has **not** been rebuilt for this browser update; use the browser link above for v0.2.2.
+The existing Android APK is a separate legacy download. It has **not** been rebuilt for this browser update; use the browser link above for v0.2.3.
 
 [![Download APK](https://img.shields.io/badge/Download-Balatro.apk-e8a838?style=for-the-badge&labelColor=0d0d1a)](https://github.com/OutBlade/balatro-web/raw/main/Balatro.apk)
 
@@ -98,14 +103,14 @@ The existing Android APK is a separate legacy download. It has **not** been rebu
 
 | Component | Details |
 |-----------|---------|
-| ROM | [balatro-gba v0.2.2](https://github.com/GBALATRO/balatro-gba/releases/tag/v0.2.2) by GBALATRO and contributors |
-| Emulator | [EmulatorJS 4.2.3](https://github.com/EmulatorJS/EmulatorJS/tree/v4.2.3) (mGBA core) |
-| Hosting | GitHub Pages - the whole site is a single `index.html` |
+| ROM | [balatro-gba v0.2.3](https://github.com/GBALATRO/balatro-gba/releases/tag/v0.2.3) by GBALATRO and contributors |
+| Emulator | [EmulatorJS 4.2.3](https://github.com/EmulatorJS/EmulatorJS/tree/v4.2.3) (mGBA core), self-hosted in [`emulatorjs/`](emulatorjs) under GPL-3.0 |
+| Hosting | GitHub Pages: one `index.html`, the ROMs and the emulator files |
 
-The bundled `balatro-gba-0.2.2.gba` is the unmodified upstream release asset (5,061,324 bytes). SHA-256:
+The bundled `balatro-gba-0.2.3.gba` is the unmodified upstream release asset (5,076,164 bytes). Its SHA-256 matches the digest GitHub publishes for the release:
 
 ```text
-c2ef394b332a973398f970c53398af2600bbcbf666cbe6f9aa0238457d3f9c94
+037d76e6e0bb37e9f0328c8a53a802b3f5317fe7d0aa11739785e324ade1a1c4
 ```
 
 ---
