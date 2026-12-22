@@ -27,9 +27,9 @@ Balatro is the poker roguelike everyone is hooked on. The community built an imp
 
 - **Zero setup** - runs entirely in the browser via WebAssembly
 - **Works everywhere** - PC, Mac, Chromebook, Android, iOS
-- **Save states** - use the emulator's Save State / Load State controls to continue a run
+- **Runs are saved for you** - close the tab and continue later in the same browser
 - **Fullscreen with the whole game visible** - preserves the GBA's 3:2 picture without cropping
-- **Touch controls on mobile** - built into EmulatorJS
+- **Touch controls on mobile** - with named Play and Discard buttons
 
 ---
 
@@ -77,13 +77,11 @@ Use the emulator toolbar's **Pause** button to pause. Keyboard and controller bi
 
 ### Saving and continuing a run
 
-Native game saving currently preserves options; it does **not** provide a working run-resume feature. Closing or refreshing the page does not automatically preserve the current run.
+Your run is saved automatically in this browser while you play. When you come back, the page asks whether you want to **continue the run** or start over. The save is replaced when your next run begins and removed when a run ends. It stays on this device, and clearing browser data deletes it. Private windows may not keep it.
 
-1. Before leaving, use **Save State** in the emulator toolbar. By default this downloads a state file.
-2. To continue, open the same ROM version and use **Load State** with that file.
-3. For local browser slots, choose **Settings → Save States → Save State Location → Keep in Browser**, then use Save State / Load State. Keep a downloaded backup; clearing browser data can remove browser saves.
+For a backup, or to move a run to another device, use **Save State** in the emulator toolbar (the ☰ menu on phones). It downloads a file that **Load State** opens again. **Export Save File** is something else: it only holds the game's options.
 
-**Export Save File** exports the game's SRAM data, which is different from a full emulator state and is not a replacement for saving your run.
+Automatic saving works with v0.2.2 and v0.2.3, not with v1.1.
 
 Save states are tied to the ROM version. Older versions stay available for old states: [v0.2.2](https://outblade.github.io/balatro-web/?version=0.2.2) and [v1.1](https://outblade.github.io/balatro-web/?version=1.1). Each version keeps its own filename and browser save namespace; updates do not migrate or delete previous saves.
 

@@ -51,13 +51,55 @@
     #btn-help { right: 64px; }
     #btn-fs { right: 10px; }
 
+    /* ── Phones and tablets ─────────────────────────────────── */
+    .touch-only { display: none; }
+    @media (pointer: coarse) {
+      .touch-only { display: revert; }
+      .keys-only { display: none; }
+      .chip { padding: 9px 12px; opacity: 0.9; }
+      #game .ejs_virtualGamepad_open { top: 8px; right: 12px; width: 30px; height: 30px; opacity: 0.9; }
+
+      /* Named buttons instead of L and R */
+      #game .ejs_virtualGamepad_button.b_l, #game .ejs_virtualGamepad_button.b_r { width: 92px; height: 40px !important; line-height: 38px !important; color: #fff; }
+      #game .b_l { background: #1f6fc4; border-color: #7db8f2 !important; }
+      #game .b_r { background: #b93a35; border-color: #f0a09c !important; }
+      #game .b_a::after, #game .b_b::after {
+        position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+        font: 600 12px/18px 'Segoe UI', system-ui, sans-serif; color: #c9c5d6;
+      }
+      #game .b_a::after { content: 'Select'; }
+      #game .b_b::after { content: 'Deselect'; }
+    }
+    /* Upright, the picture is at the top: page buttons go below it. */
+    @media (pointer: coarse) and (orientation: portrait) {
+      .chip { top: calc(66.67vw + 12px); }
+      #btn-help { left: 10px; right: auto; }
+      #btn-fs { left: 116px; right: auto; }
+      #version-link { left: auto; right: 60px; }
+      #game .ejs_virtualGamepad_open { top: calc(66.67vw + 14px); }
+    }
+    /* Short phones: move the touch buttons down so they clear the page buttons. */
+    @media (pointer: coarse) and (orientation: portrait) and (max-height: 640px) {
+      #game .ejs_virtualGamepad_parent { bottom: 0; }
+      #game .b_l, #game .b_r { top: -70px !important; }
+      #game .b_speed_fast, #game .b_speed_slow { top: 0 !important; }
+    }
+    /* Sideways, they go into the black bars next to it. */
+    @media (pointer: coarse) and (orientation: landscape) {
+      .chip { top: 5px; padding: 6px 10px; }
+      #game .ejs_virtualGamepad_open { top: 5px; }
+      #version-link { display: none; }
+      #btn-help { left: 10px; right: auto; }
+      #btn-fs { right: 54px; }
+    }
+
     /* ── Controls card ──────────────────────────────────────── */
-    #help, #problem {
+    #help, #problem, #resume {
       position: fixed; inset: 0; z-index: 10000;
       display: flex; align-items: center; justify-content: center;
       background: rgba(0,0,0,0.72); padding: 16px;
     }
-    #help[hidden], #problem[hidden] { display: none; }
+    #help[hidden], #problem[hidden], #resume[hidden] { display: none; }
     .card {
       width: min(560px, 100%); max-height: 100%; overflow: auto;
       background: #12121f; color: #e9e6dd;
@@ -82,6 +124,7 @@
       margin-top: 6px; padding: 7px 16px; border-radius: 6px; cursor: pointer;
       background: #e8a838; color: #12121f; border: 0; font-weight: 700;
     }
+    .card button.second { background: none; color: #e8a838; border: 1px solid rgba(232,168,56,0.5); margin-left: 8px; }
     .card button.link { margin: 0; padding: 0; background: none; color: #e8a838; font: inherit; text-decoration: underline; }
   </style>
 </head>
@@ -95,7 +138,20 @@
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
   <div class="card">
     <h2 id="help-title">CONTROLS</h2>
-    <table>
+    <table class="touch-only">
+      <tr><td><b>Arrows</b></td><td>Move the cursor</td></tr>
+      <tr><td><b>A</b></td><td>Select a card or button</td></tr>
+      <tr><td><b>B</b></td><td>Deselect cards</td></tr>
+      <tr><td><b>Play</b></td><td>Play the selected cards</td></tr>
+      <tr><td><b>Discard</b></td><td>Discard the selected cards</td></tr>
+    </table>
+    <div class="touch-only">
+      <p><b>Sell a joker:</b> press up to reach the joker row, highlight it, tap Play.</p>
+      <p><b>Move a joker or card:</b> highlight it, hold A, use the arrows.</p>
+      <p><b>Read a shop joker:</b> highlight it and hold B.</p>
+      <p class="foot">Your run is saved in this browser. More options are in the &#9776; menu.</p>
+    </div>
+    <table class="keys-only">
       <tr><td><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></td><td>Move the cursor</td></tr>
       <tr><td><kbd>Space</kbd> <span class="alt">or</span> <kbd>X</kbd></td><td>Select a card (A)</td></tr>
       <tr><td><kbd>Esc</kbd> <span class="alt">or</span> <kbd>Z</kbd></td><td>Deselect (B)</td></tr>
@@ -104,14 +160,26 @@
       <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd></td><td>Start / Select</td></tr>
       <tr><td><kbd>F</kbd> &nbsp;<kbd>H</kbd></td><td>Fullscreen, this card</td></tr>
     </table>
+    <div class="keys-only">
     <p><b>Sell a joker:</b> press <kbd>&uarr;</kbd> to reach the joker row, highlight it, press <kbd>Enter</kbd>.</p>
     <p><b>Move a joker or card:</b> highlight it, hold <kbd>Space</kbd>, use the arrows.</p>
     <p><b>Read a shop joker:</b> highlight it and hold <kbd>Esc</kbd>.</p>
-    <p class="foot">Gamepads work out of the box. On phones, the touch buttons appear on screen.
-      Runs are not saved automatically: use <b>Save State</b> in the emulator toolbar before you leave.</p>
+    <p class="foot">Gamepads work out of the box. Your run is saved in this browser.
+      For a backup file, use <b>Save State</b> in the emulator toolbar.</p>
+    </div>
     <p class="foot">This page counts clicks and time per menu to improve the game. No cookies, no IP addresses, nothing you type.
       <button type="button" id="usage-toggle" class="link"></button></p>
     <button type="button" id="help-close">Play</button>
+  </div>
+</div>
+
+<div id="resume" role="dialog" aria-modal="true" aria-labelledby="resume-title" hidden>
+  <div class="card">
+    <h2 id="resume-title">CONTINUE YOUR RUN?</h2>
+    <p id="resume-info"></p>
+    <p class="foot">If you start over, this run stays saved until your next run begins.</p>
+    <button type="button" id="resume-yes">Continue run</button>
+    <button type="button" id="resume-no" class="second">Start over</button>
   </div>
 </div>
 
@@ -183,9 +251,9 @@ document.getElementById('help-close').addEventListener('click', function () { se
 helpEl.addEventListener('click', function (e) { if (e.target === helpEl) setHelp(false); });
 document.getElementById('btn-fs').addEventListener('click', toggleFS);
 
-// Show the card once on desktop. Touch devices get the on-screen buttons instead.
+// Show the card once, with keys or touch buttons depending on the device.
 var touchFirst = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-if (!touchFirst && !recall('balatro-web:help-seen')) setHelp(true);
+if (!recall('balatro-web:help-seen')) setHelp(true);
 
 // ── Keyboard ────────────────────────────────────────────────────
 // GBA button indices used by EmulatorJS.
@@ -216,6 +284,14 @@ function onKey(e) {
       e.preventDefault();
       setHelp(false);
     }
+    e.stopPropagation();
+    return;
+  }
+
+  // Same here. Enter and Space still press the focused button.
+  var resume = document.getElementById('resume');
+  if (!resume.hidden) {
+    if (down && e.key === 'Escape') { e.preventDefault(); resume.hidden = true; }
     e.stopPropagation();
     return;
   }
@@ -282,6 +358,16 @@ if (typeof EmulatorJS !== 'function') {
       system:      'mgba',
       color:       '#e8a838',
       startOnLoad: true,
+      // GBA buttons under the name of what they do. The game uses neither Start nor Select.
+      VirtualGamepadSettings: romVersion === '1.1' ? undefined : [
+        { type: 'button', text: 'Play',    id: 'l', location: 'left',  left: 3,  top: -90, fontSize: 17, bold: true, block: true, input_value: BTN.L },
+        { type: 'button', text: 'Discard', id: 'r', location: 'right', right: 3, top: -85, fontSize: 17, bold: true, block: true, input_value: BTN.R },
+        { type: 'button', text: 'B', id: 'b', location: 'right', left: 10, top: 70, bold: true, input_value: BTN.B },
+        { type: 'button', text: 'A', id: 'a', location: 'right', left: 81, top: 40, bold: true, input_value: BTN.A },
+        { type: 'dpad', id: 'dpad', location: 'left', left: '50%', top: '50%', joystickInput: false, inputValues: [4, 5, 6, 7] },
+        { type: 'button', text: 'Fast', id: 'speed_fast', location: 'center', left: -35, top: 50, fontSize: 15, block: true, input_value: 27 },
+        { type: 'button', text: 'Slow', id: 'speed_slow', location: 'center', left: 95,  top: 50, fontSize: 15, block: true, input_value: 29 }
+      ],
       defaultControllers: {
         0: {
           0: { value: 'escape',      value2: 'BUTTON_2'            }, // B      = Esc
@@ -308,6 +394,8 @@ if (typeof EmulatorJS !== 'function') {
   }
 }
 </script>
+<script src="gamestate.js"></script>
+<script src="autosave.js"></script>
 <script src="usage.js" data-endpoint="https://balatro-usage.outblade.workers.dev/e"></script>
 
 </body>

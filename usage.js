@@ -1,8 +1,7 @@
 // Anonymous usage statistics: which screen people are on, for how long, and what they press there.
 // No cookies, no stored ID, no IP address, no typed text. Details: README, "Usage statistics".
 //
-// The game is one canvas, so the page cannot see its menus. The current screen is read from the
-// game's own memory instead: `game_sm` in source/game.c of GBALATRO/balatro-gba.
+// The current game screen comes from gamestate.js.
 (function () {
   'use strict';
 
@@ -52,43 +51,15 @@
     }
   }
 
-  // ── Game memory ───────────────────────────────────────────────
-  // struct { active_update; state_infos; num_infos; state; registered } followed by g_game_vars.
-  // Same RAM addresses in v0.2.2 and v0.2.3. v1.1 has no such table and is not searched.
-  var STATE_INFOS = 0x03004ff8, NUM_STATES = 11;
-  var ANTE = 16; // Words from the start of game_sm.
-  var STATES = ['splash', 'main_menu', 'options', 'run_setup', 'run_setup', 'round', 'round_end',
-                'shop', 'blind_select', 'lose', 'win'];
-  var SCAN_WORDS = 1 << 22;
-  var ram = null, at = -1, scanFrom = 0;
-
-  function isLive(i) {
-    // The ROM image holds a copy of the table too, but only the running one has an update function.
-    return ram[i + 1] === STATE_INFOS && ram[i + 2] === NUM_STATES && ram[i] !== 0;
-  }
-  function gameState() {
-    var heap = emu.gameManager.Module.HEAPU8;
-    if (!ram || ram.buffer !== heap.buffer) ram = new Uint32Array(heap.buffer);
-    if (at >= 0 && isLive(at)) return { screen: STATES[ram[at + 3]] || 'game', ante: ram[at + ANTE] };
-    at = -1;
-    // Search a slice per poll so the game does not stutter. Until the game has booted there is
-    // nothing to find, so the current screen ("loading") stays.
-    var end = Math.min(scanFrom + SCAN_WORDS, ram.length - ANTE);
-    for (var i = scanFrom; i < end; i++) {
-      if (ram[i + 1] === STATE_INFOS && isLive(i)) { at = i; scanFrom = 0; return gameState(); }
-    }
-    scanFrom = end >= ram.length - ANTE ? 0 : end;
-    return { screen: under || 'loading', ante: 0 };
-  }
-
   function current() {
     if (!document.getElementById('problem').hidden) return { screen: 'problem', ante: 0 };
     if (!helpEl.hidden) return { screen: 'help', ante: 0 };
+    if (!document.getElementById('resume').hidden) return { screen: 'continue_run', ante: 0 };
     if (!started) return { screen: 'loading', ante: 0 };
     if (emu.isPopupOpen()) return { screen: 'emulator_popup', ante: 0 };
     if (emu.settingsMenuOpen) return { screen: 'emulator_settings', ante: 0 };
     if (emu.paused) return { screen: 'paused', ante: 0 };
-    return romVersion === '1.1' ? { screen: 'game', ante: 0 } : gameState();
+    return gameState() || { screen: under || 'loading', ante: 0 };
   }
 
   // ── Time per screen ───────────────────────────────────────────
@@ -97,7 +68,7 @@
   var lastInput = lastTick;
 
   // Coming back from one of these continues the earlier stay instead of starting a new one.
-  var OVERLAYS = ['help', 'paused', 'emulator_popup', 'emulator_settings'];
+  var OVERLAYS = ['help', 'continue_run', 'paused', 'emulator_popup', 'emulator_settings'];
   var under = null;
 
   function open(now, resumed) {
