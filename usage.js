@@ -78,7 +78,7 @@
       if (ram[i + 1] === STATE_INFOS && isLive(i)) { at = i; scanFrom = 0; return gameState(); }
     }
     scanFrom = end >= ram.length - ANTE ? 0 : end;
-    return { screen: visit ? under : 'loading', ante: 0 };
+    return { screen: under || 'loading', ante: 0 };
   }
 
   function current() {
@@ -98,7 +98,7 @@
 
   // Coming back from one of these continues the earlier stay instead of starting a new one.
   var OVERLAYS = ['help', 'paused', 'emulator_popup', 'emulator_settings'];
-  var under = '';
+  var under = null;
 
   function open(now, resumed) {
     if (OVERLAYS.indexOf(now.screen) < 0) {
@@ -133,7 +133,7 @@
       flush();
     } else {
       lastTick = lastInput = performance.now();
-      open(current(), true);
+      if (!visit) open(current(), true); // Still set when the page was opened in a background tab.
     }
   });
   // Safari can unload without a visibilitychange.
