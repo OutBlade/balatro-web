@@ -105,7 +105,7 @@
       display: flex; align-items: center; justify-content: center;
       background: rgba(0,0,0,0.72); padding: 16px;
     }
-    #help[hidden], #problem[hidden], #resumed[hidden], [data-alias][hidden] { display: none; }
+    #help[hidden], #problem[hidden], #resumed[hidden], #tip[hidden], [data-alias][hidden] { display: none; }
     .card {
       width: min(560px, 100%); max-height: 100%; overflow: auto;
       background: #12121f; color: #e9e6dd;
@@ -143,6 +143,11 @@
       display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 8px;
       background: #12121f; color: #e9e6dd; border: 1px solid rgba(232,168,56,0.5); font-size: 0.85rem;
     }
+    #tip {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 9997; width: max-content; max-width: calc(100vw - 24px);
+      padding: 8px 14px; border-radius: 8px; background: #12121f; color: #e9e6dd; border: 1px solid rgba(232,168,56,0.5);
+      font-size: 0.85rem; pointer-events: none;
+    }
     #resumed button { padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(232,168,56,0.5); background: none; color: #e8a838; font: inherit; white-space: nowrap; cursor: pointer; }
     .card button.link { margin: 0; padding: 0; background: none; color: #e8a838; font: inherit; text-decoration: underline; }
   </style>
@@ -157,6 +162,8 @@
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
   <div class="card">
     <h2 id="help-title">CONTROLS</h2>
+    <p><b>Click or tap</b> cards, buttons and jokers. A second click on a joker buys or sells it.
+      In the shop, hold a joker to read it.</p>
     <table class="touch-only">
       <tr><td><b>Arrows</b></td><td>Move the cursor</td></tr>
       <tr><td><b>A</b></td><td>Select a card or button</td></tr>
@@ -165,9 +172,7 @@
       <tr><td><b>Discard</b></td><td>Discard the selected cards</td></tr>
     </table>
     <div class="touch-only">
-      <p><b>Sell a joker:</b> press up to reach the joker row, highlight it, tap Play.</p>
       <p><b>Move a joker or card:</b> highlight it, hold A, use the arrows.</p>
-      <p><b>Read a shop joker:</b> highlight it and hold B.</p>
       <p class="foot">Your run is saved in this browser and continues when you come back. More options are in the &#9776; menu.</p>
     </div>
     <table class="keys-only">
@@ -199,6 +204,8 @@
   <span id="resumed-info"></span>
   <button type="button" class="start-over">Start over</button>
 </div>
+
+<div id="tip" role="status" hidden></div>
 
 <div id="problem" role="alertdialog" aria-labelledby="problem-title" hidden>
   <div class="card">
@@ -419,6 +426,7 @@ if (typeof EmulatorJS !== 'function') {
 <script src="controls.js"></script>
 <script>if (showHelpFirst && document.getElementById('problem').hidden) setHelp(true);</script>
 <script src="autosave.js"></script>
+<script src="pointer.js"></script>
 <script src="usage.js" data-endpoint="https://balatro-usage.outblade.workers.dev/e"></script>
 
 </body>

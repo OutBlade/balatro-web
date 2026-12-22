@@ -89,7 +89,7 @@ async function stats(request, env) {
       GROUP BY ante ORDER BY ante`,
     clicks: `WITH ${s}
       SELECT e.screen, e.x / 8 cx, e.y / 8 cy, COUNT(*) n, COUNT(DISTINCT e.sid) sessions
-      FROM events e JOIN s USING (sid) WHERE e.kind = 'click' AND e.target = 'game' GROUP BY 1, 2, 3`,
+      FROM events e JOIN s USING (sid) WHERE e.kind = 'click' AND (e.target = 'game' OR e.target LIKE 'game:%') GROUP BY 1, 2, 3`,
     targets: `WITH ${s}
       SELECT e.target, COUNT(*) n, COUNT(DISTINCT e.sid) sessions
       FROM events e JOIN s USING (sid) WHERE e.kind = 'click' GROUP BY 1 ORDER BY 3 DESC, 2 DESC LIMIT 40`,

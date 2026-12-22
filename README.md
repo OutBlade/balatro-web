@@ -51,6 +51,8 @@ This is still a limited fan demake with 52 jokers. Native run loading and boss-b
 
 ## Controls
 
+**Mouse and touch:** click or tap what you want to use: cards, buttons, blinds, sliders and the seed keyboard. The first click on a joker picks it, a second click buys or sells it. In the shop, press and hold a joker to read its description. To move cards or jokers, use the keys or the on-screen buttons. Clicking works with v0.2.2 and v0.2.3, not with v1.1.
+
 | Key | Also | GBA Button | Action |
 |-----|------|-----------|--------|
 | `Arrow keys` | | D-Pad | Navigate menus / move cursor |
@@ -67,9 +69,9 @@ This is still a limited fan demake with 52 jokers. Native run loading and boss-b
 
 Some actions depend on where your cursor is:
 
-- **Sell a joker** - press `Up` to move the cursor onto the joker row (in the shop or during a round), highlight the joker, then press `Enter` (GBA L).
+- **Sell a joker** - press `Up` to move the cursor onto the joker row (in the shop or during a round), highlight the joker, then press `Enter` (GBA L). With the mouse or a finger, click it twice.
 - **Move / swap jokers or cards** - highlight one, **hold** `Space` (GBA A), then use the arrow keys.
-- **Read a joker description** - highlight a joker in the shop and hold `Escape` (GBA B).
+- **Read a joker description** - highlight a joker in the shop and hold `Escape` (GBA B), or press and hold it with the mouse or a finger.
 
 Use the emulator toolbar's **Pause** button to pause.
 

@@ -123,7 +123,7 @@
     var original = manager.simulateInput;
     manager.simulateInput = function (player, index, value) {
       lastPress = lastInput = performance.now();
-      if (value && !held[index] && BUTTONS[index]) count(BUTTONS[index]);
+      if (value && !pointerPlaying && !held[index] && BUTTONS[index]) count(BUTTONS[index]);
       held[index] = !!value;
       return original.apply(manager, arguments);
     };
@@ -137,15 +137,6 @@
   }, true);
 
   // ── Clicks and taps ───────────────────────────────────────────
-  function gamePoint(e) {
-    // The 240x160 picture is centred in the canvas, or at its top when the window is taller than wide.
-    var box = emu.canvas.getBoundingClientRect();
-    var scale = Math.min(box.width / 240, box.height / 160);
-    var x = Math.floor((e.clientX - box.left - (box.width - 240 * scale) / 2) / scale);
-    var top = box.height > box.width ? 0 : (box.height - 160 * scale) / 2;
-    var y = Math.floor((e.clientY - box.top - top) / scale);
-    return x >= 0 && x < 240 && y >= 0 && y < 160 ? { x: x, y: y } : null;
-  }
   function slug(text) {
     return text.trim().split('\n')[0].toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 30);
   }
@@ -154,7 +145,7 @@
     if (!(el instanceof Element)) return null;
     if (emu && el === emu.canvas) {
       var p = gamePoint(e);
-      return p ? { target: 'game', x: p.x, y: p.y } : { target: 'black_bars' };
+      return p ? { target: 'game:' + clickTarget(e), x: p.x, y: p.y } : { target: 'black_bars' };
     }
     if (el.closest('.ejs_virtualGamepad_parent')) return null; // Already counted as game buttons.
     var bar = el.closest('.ejs_menu_bar button');
