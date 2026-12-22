@@ -54,16 +54,14 @@ This is still a limited fan demake with 52 jokers. Native run loading and boss-b
 | Key | Also | GBA Button | Action |
 |-----|------|-----------|--------|
 | `Arrow keys` | | D-Pad | Navigate menus / move cursor |
-| `Space` | `X` | A | Select / confirm card |
+| `Enter` | `A` | L | Play hand; confirm in menus, shop and blind select; **sell** on the joker row |
+| `Space` | `X` | A | Select a card, confirm |
 | `Escape` | `Z` | B | Deselect cards; hold over a shop joker to read its description |
-| `Enter` | `A` | L | Play Hand / **Sell Joker** |
 | `Backspace` | `S` | R | Discard |
-| `Shift` | | Select | GBA Select |
-| `Tab` | | Start | GBA Start |
 | `F` or `F11` | | - | Toggle fullscreen |
 | `H` | | - | Show the controls card |
 
-The main bindings feel close to the Steam version: `Enter` to play, `Backspace` to discard, arrow keys to navigate. The second column is the classic mGBA layout. Gamepads work without setup.
+**Change a key:** press `H`, click the key, press the new one. If the new key already has a job, the two swap places. **Reset keys** restores the table above. Gamepads work without setup and can be remapped in the emulator's **Control Settings**.
 
 ### Selling and moving jokers
 
@@ -73,11 +71,13 @@ Some actions depend on where your cursor is:
 - **Move / swap jokers or cards** - highlight one, **hold** `Space` (GBA A), then use the arrow keys.
 - **Read a joker description** - highlight a joker in the shop and hold `Escape` (GBA B).
 
-Use the emulator toolbar's **Pause** button to pause. Keyboard and controller bindings can be changed in **Control Settings**. If previously saved bindings override the defaults, select **Reset** there. Touch controls are provided by EmulatorJS.
+Use the emulator toolbar's **Pause** button to pause.
 
 ### Saving and continuing a run
 
-Your run is saved automatically in this browser while you play. When you come back, the page asks whether you want to **continue the run** or start over. The save is replaced when your next run begins and removed when a run ends. It stays on this device, and clearing browser data deletes it. Private windows may not keep it.
+Your run is saved automatically in this browser while you play. When you come back, days or weeks later, the game continues exactly where you stopped, in the version you played. To begin a new run instead, press **Start over** in the controls card (`H`). The save is removed when a run ends.
+
+The save stays on this device. Clearing browser data deletes it, and private windows may not keep it. **On iPhone and iPad, add the page to your Home Screen and play from there**: Safari deletes the data of sites you have not visited for 7 days.
 
 For a backup, or to move a run to another device, use **Save State** in the emulator toolbar (the ☰ menu on phones). It downloads a file that **Load State** opens again. **Export Save File** is something else: it only holds the game's options.
 

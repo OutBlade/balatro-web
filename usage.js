@@ -54,7 +54,6 @@
   function current() {
     if (!document.getElementById('problem').hidden) return { screen: 'problem', ante: 0 };
     if (!helpEl.hidden) return { screen: 'help', ante: 0 };
-    if (!document.getElementById('resume').hidden) return { screen: 'continue_run', ante: 0 };
     if (!started) return { screen: 'loading', ante: 0 };
     if (emu.isPopupOpen()) return { screen: 'emulator_popup', ante: 0 };
     if (emu.settingsMenuOpen) return { screen: 'emulator_settings', ante: 0 };
@@ -68,7 +67,7 @@
   var lastInput = lastTick;
 
   // Coming back from one of these continues the earlier stay instead of starting a new one.
-  var OVERLAYS = ['help', 'continue_run', 'paused', 'emulator_popup', 'emulator_settings'];
+  var OVERLAYS = ['help', 'paused', 'emulator_popup', 'emulator_settings'];
   var under = null;
 
   function open(now, resumed) {

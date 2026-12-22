@@ -10,6 +10,12 @@
   <meta name="keywords" content="Balatro, GBA, Game Boy Advance, browser game, card game, roguelike, fan game, play online, Chromebook" />
   <link rel="canonical" href="https://outblade.github.io/balatro-web/" />
 
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#000000" />
+
   <!-- ── Open Graph (Discord, Twitter, WhatsApp previews) ─────── -->
   <meta property="og:type"        content="website" />
   <meta property="og:url"         content="https://outblade.github.io/balatro-web/" />
@@ -94,12 +100,12 @@
     }
 
     /* ── Controls card ──────────────────────────────────────── */
-    #help, #problem, #resume {
+    #help, #problem {
       position: fixed; inset: 0; z-index: 10000;
       display: flex; align-items: center; justify-content: center;
       background: rgba(0,0,0,0.72); padding: 16px;
     }
-    #help[hidden], #problem[hidden], #resume[hidden] { display: none; }
+    #help[hidden], #problem[hidden], #resumed[hidden], [data-alias][hidden] { display: none; }
     .card {
       width: min(560px, 100%); max-height: 100%; overflow: auto;
       background: #12121f; color: #e9e6dd;
@@ -125,6 +131,19 @@
       background: #e8a838; color: #12121f; border: 0; font-weight: 700;
     }
     .card button.second { background: none; color: #e8a838; border: 1px solid rgba(232,168,56,0.5); margin-left: 8px; }
+    .card button.key {
+      min-width: 2.4em; margin: 0 4px 0 0; padding: 3px 9px; background: #1c1c2e; color: #fff;
+      border: 1px solid #6a6788; border-bottom-width: 2px; border-radius: 4px; font: 600 0.82rem ui-monospace, Consolas, monospace;
+    }
+    .card button.key:hover { border-color: #e8a838; }
+    .card button.key.waiting { background: #e8a838; color: #12121f; border-color: #e8a838; }
+    .keys-line { color: #b5b1c6; font-size: 0.82rem; }
+    #resumed {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 9998; width: max-content; max-width: calc(100vw - 24px);
+      display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 8px;
+      background: #12121f; color: #e9e6dd; border: 1px solid rgba(232,168,56,0.5); font-size: 0.85rem;
+    }
+    #resumed button { padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(232,168,56,0.5); background: none; color: #e8a838; font: inherit; white-space: nowrap; cursor: pointer; }
     .card button.link { margin: 0; padding: 0; background: none; color: #e8a838; font: inherit; text-decoration: underline; }
   </style>
 </head>
@@ -149,38 +168,36 @@
       <p><b>Sell a joker:</b> press up to reach the joker row, highlight it, tap Play.</p>
       <p><b>Move a joker or card:</b> highlight it, hold A, use the arrows.</p>
       <p><b>Read a shop joker:</b> highlight it and hold B.</p>
-      <p class="foot">Your run is saved in this browser. More options are in the &#9776; menu.</p>
+      <p class="foot">Your run is saved in this browser and continues when you come back. More options are in the &#9776; menu.</p>
     </div>
     <table class="keys-only">
-      <tr><td><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></td><td>Move the cursor</td></tr>
-      <tr><td><kbd>Space</kbd> <span class="alt">or</span> <kbd>X</kbd></td><td>Select a card (A)</td></tr>
-      <tr><td><kbd>Esc</kbd> <span class="alt">or</span> <kbd>Z</kbd></td><td>Deselect (B)</td></tr>
-      <tr><td><kbd>Enter</kbd> <span class="alt">or</span> <kbd>A</kbd></td><td>Play hand, sell joker (L)</td></tr>
-      <tr><td><kbd>Backspace</kbd> <span class="alt">or</span> <kbd>S</kbd></td><td>Discard (R)</td></tr>
-      <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd></td><td>Start / Select</td></tr>
+      <tr><td><button type="button" class="key" data-bind="6"></button><button type="button" class="key" data-bind="4"></button><button type="button" class="key" data-bind="5"></button><button type="button" class="key" data-bind="7"></button></td><td>Move the cursor</td></tr>
+      <tr><td><button type="button" class="key" data-bind="10"></button> <span class="alt" data-alias="65">or <kbd>A</kbd></span></td><td>Play hand, confirm in menus, sell joker</td></tr>
+      <tr><td><button type="button" class="key" data-bind="8"></button> <span class="alt" data-alias="88">or <kbd>X</kbd></span></td><td>Select a card, confirm</td></tr>
+      <tr><td><button type="button" class="key" data-bind="0"></button> <span class="alt" data-alias="90">or <kbd>Z</kbd></span></td><td>Deselect cards, read a shop joker</td></tr>
+      <tr><td><button type="button" class="key" data-bind="11"></button> <span class="alt" data-alias="83">or <kbd>S</kbd></span></td><td>Discard</td></tr>
       <tr><td><kbd>F</kbd> &nbsp;<kbd>H</kbd></td><td>Fullscreen, this card</td></tr>
     </table>
+    <p class="keys-only keys-line"><span id="keys-note" role="status"></span> <button type="button" id="keys-reset" class="link">Reset keys</button></p>
     <div class="keys-only">
-    <p><b>Sell a joker:</b> press <kbd>&uarr;</kbd> to reach the joker row, highlight it, press <kbd>Enter</kbd>.</p>
-    <p><b>Move a joker or card:</b> highlight it, hold <kbd>Space</kbd>, use the arrows.</p>
-    <p><b>Read a shop joker:</b> highlight it and hold <kbd>Esc</kbd>.</p>
-    <p class="foot">Gamepads work out of the box. Your run is saved in this browser.
+    <p><b>Sell a joker:</b> go up to the joker row, highlight it, press the Play hand key.</p>
+    <p><b>Move a joker or card:</b> highlight it, hold the Select key, use the arrows.</p>
+    <p><b>Read a shop joker:</b> highlight it and hold the Deselect key.</p>
+    <p class="foot">Gamepads work out of the box. Your run is saved in this browser and continues when you come back.
       For a backup file, use <b>Save State</b> in the emulator toolbar.</p>
     </div>
     <p class="foot">This page counts clicks and time per menu to improve the game. No cookies, no IP addresses, nothing you type.
       <button type="button" id="usage-toggle" class="link"></button></p>
+    <p class="foot" id="ios-note" hidden>On iPhone and iPad, add this page to your Home Screen and play from there.
+      Otherwise Safari deletes your saved run after 7 days without a visit.</p>
     <button type="button" id="help-close">Play</button>
+    <button type="button" class="second start-over">Start over</button>
   </div>
 </div>
 
-<div id="resume" role="dialog" aria-modal="true" aria-labelledby="resume-title" hidden>
-  <div class="card">
-    <h2 id="resume-title">CONTINUE YOUR RUN?</h2>
-    <p id="resume-info"></p>
-    <p class="foot">If you start over, this run stays saved until your next run begins.</p>
-    <button type="button" id="resume-yes">Continue run</button>
-    <button type="button" id="resume-no" class="second">Start over</button>
-  </div>
+<div id="resumed" role="status" hidden>
+  <span id="resumed-info"></span>
+  <button type="button" class="start-over">Start over</button>
 </div>
 
 <div id="problem" role="alertdialog" aria-labelledby="problem-title" hidden>
@@ -214,7 +231,10 @@
 var ROMS = { '0.2.3': 'balatro-gba-0.2.3.gba', '0.2.2': 'balatro-gba-0.2.2.gba', '1.1': 'balatro-gba.gba' };
 var LATEST = '0.2.3';
 var requested = new URLSearchParams(window.location.search).get('version');
-var romVersion = ROMS[requested] ? requested : LATEST;
+var saved = null;
+try { saved = localStorage.getItem('balatro-web:run-version'); } catch (e) {}
+// A saved run only continues in the version it was played in. New runs get the latest one.
+var romVersion = ROMS[requested] ? requested : ROMS[saved] ? saved : LATEST;
 document.getElementById('version-link').textContent = 'v' + romVersion + (romVersion === LATEST ? '' : ' (old)');
 
 var gameEl = document.getElementById('game');
@@ -243,6 +263,7 @@ document.getElementById('btn-fs').hidden = !document.fullscreenEnabled;
 // ── Controls card ───────────────────────────────────────────────
 function setHelp(open) {
   helpEl.hidden = !open;
+  keyBindings.refresh();
   if (open) document.getElementById('help-close').focus();
   else remember('balatro-web:help-seen', '1');
 }
@@ -253,7 +274,8 @@ document.getElementById('btn-fs').addEventListener('click', toggleFS);
 
 // Show the card once, with keys or touch buttons depending on the device.
 var touchFirst = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-if (!recall('balatro-web:help-seen')) setHelp(true);
+var showHelpFirst = !recall('balatro-web:help-seen');
+document.getElementById('ios-note').hidden = navigator.standalone !== false; // Only defined on iOS.
 
 // ── Keyboard ────────────────────────────────────────────────────
 // GBA button indices used by EmulatorJS.
@@ -280,18 +302,17 @@ function onKey(e) {
 
   // While the card is open it takes the keyboard, so Esc does not also press B.
   if (!helpEl.hidden) {
-    if (down && (e.key === 'Escape' || e.key === 'h' || e.key === 'H' || e.key === 'Enter' || e.key === ' ')) {
+    if (keyBindings.waiting()) {
+      if (down && !e.repeat) keyBindings.take(e.keyCode);
+      e.preventDefault(); e.stopPropagation();
+      return;
+    }
+    // Enter and Space press the focused button, unless that is only the card itself.
+    var onButton = e.target.closest && e.target.closest('#help button, #help a');
+    if (down && (e.key === 'Escape' || e.key === 'h' || e.key === 'H' || (!onButton && (e.key === 'Enter' || e.key === ' ')))) {
       e.preventDefault();
       setHelp(false);
     }
-    e.stopPropagation();
-    return;
-  }
-
-  // Same here. Enter and Space still press the focused button.
-  var resume = document.getElementById('resume');
-  if (!resume.hidden) {
-    if (down && e.key === 'Escape') { e.preventDefault(); resume.hidden = true; }
     e.stopPropagation();
     return;
   }
@@ -395,6 +416,8 @@ if (typeof EmulatorJS !== 'function') {
 }
 </script>
 <script src="gamestate.js"></script>
+<script src="controls.js"></script>
+<script>if (showHelpFirst && document.getElementById('problem').hidden) setHelp(true);</script>
 <script src="autosave.js"></script>
 <script src="usage.js" data-endpoint="https://balatro-usage.outblade.workers.dev/e"></script>
 

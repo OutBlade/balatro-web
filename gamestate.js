@@ -1,7 +1,7 @@
 // Reads the current screen from the game's own memory: `game_sm` and `g_game_vars` in
 // source/game.c of GBALATRO/balatro-gba. The page cannot see it otherwise, the game is one canvas.
 //
-// gameState() returns { screen, round, ante, money }, or null while the game is still booting.
+// gameState() returns { screen, round, ante, money, row }, or null while the game is still booting.
 var gameState = (function () {
   'use strict';
 
@@ -10,6 +10,7 @@ var gameState = (function () {
   // Check the address again before adding a new ROM version.
   var STATE_INFOS = 0x03004ff8, NUM_STATES = 11;
   var ROUND = 15, ANTE = 16, MONEY = 17; // Words from the start of game_sm.
+  var ROW = { round: 271, shop: 547 };   // Cursor row: selection.y of the round and shop grids.
   var STATES = ['splash', 'main_menu', 'options', 'run_setup', 'run_setup', 'round', 'round_end',
                 'shop', 'blind_select', 'lose', 'win'];
   var SCAN_WORDS = 1 << 22;
@@ -21,7 +22,8 @@ var gameState = (function () {
   }
   function read() {
     var screen = STATES[ram[at + 3]];
-    return screen ? { screen: screen, round: ram[at + ROUND], ante: ram[at + ANTE], money: ram[at + MONEY] | 0 } : null;
+    return screen ? { screen: screen, round: ram[at + ROUND], ante: ram[at + ANTE], money: ram[at + MONEY] | 0,
+                      row: ROW[screen] ? ram[at + ROW[screen]] : null } : null;
   }
 
   return function () {
@@ -32,11 +34,11 @@ var gameState = (function () {
     if (at >= 0 && isLive(at)) return read();
     at = -1;
     // Search a slice per call so the game does not stutter.
-    var end = Math.min(scanFrom + SCAN_WORDS, ram.length - MONEY);
+    var end = Math.min(scanFrom + SCAN_WORDS, ram.length - ROW.shop);
     for (var i = scanFrom; i < end; i++) {
       if (ram[i + 1] === STATE_INFOS && isLive(i)) { at = i; scanFrom = 0; return read(); }
     }
-    scanFrom = end >= ram.length - MONEY ? 0 : end;
+    scanFrom = end >= ram.length - ROW.shop ? 0 : end;
     return null;
   };
 })();
