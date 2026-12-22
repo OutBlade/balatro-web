@@ -82,6 +82,7 @@
       margin-top: 6px; padding: 7px 16px; border-radius: 6px; cursor: pointer;
       background: #e8a838; color: #12121f; border: 0; font-weight: 700;
     }
+    .card button.link { margin: 0; padding: 0; background: none; color: #e8a838; font: inherit; text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -108,6 +109,8 @@
     <p><b>Read a shop joker:</b> highlight it and hold <kbd>Esc</kbd>.</p>
     <p class="foot">Gamepads work out of the box. On phones, the touch buttons appear on screen.
       Runs are not saved automatically: use <b>Save State</b> in the emulator toolbar before you leave.</p>
+    <p class="foot">This page counts clicks and time per menu to improve the game. No cookies, no IP addresses, nothing you type.
+      <button type="button" id="usage-toggle" class="link"></button></p>
     <button type="button" id="help-close">Play</button>
   </div>
 </div>
@@ -305,6 +308,7 @@ if (typeof EmulatorJS !== 'function') {
   }
 }
 </script>
+<script src="usage.js" data-endpoint="https://balatro-usage.outblade.workers.dev/e"></script>
 
 </body>
 </html>

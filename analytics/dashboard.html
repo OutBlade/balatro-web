@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balatro web usage</title>
+<style>
+  :root { color-scheme: light dark;
+    --page: #f6f6f5; --surface: #fff; --ink: #191919; --ink2: #666; --line: #e4e4e4; --bar: #257de0; --empty: #efefef; }
+  @media (prefers-color-scheme: dark) { :root {
+    --page: #111; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --line: #333; --bar: #338ced; --empty: #262626; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; padding: 24px 16px 64px; }
+  main { max-width: 1040px; margin: auto; display: grid; gap: 32px; }
+  h1 { font-size: 22px; } h2 { font-size: 17px; }
+  .note { color: var(--ink2); margin: 2px 0 12px; max-width: 70ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  select, input, button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border-radius: 8px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 26px; font-weight: 600; } .tile span { color: var(--ink2); }
+  .scroll { overflow-x: auto; background: var(--surface); border-radius: 8px; padding: 6px 16px; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-weight: 500; color: var(--ink2); } th, td { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { width: 30%; min-width: 140px; } .bar i { display: inline-block; height: 14px; min-width: 2px; background: var(--bar); border-radius: 0 4px 4px 0; vertical-align: middle; margin-right: 8px; }
+  #heat { display: grid; grid-template-columns: repeat(30, 1fr); aspect-ratio: 3 / 2; max-width: 720px; gap: 1px; margin-top: 12px; }
+  #heat i { background: var(--empty); }
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--page); border-radius: 6px; padding: 4px 9px; font-size: 13px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Balatro web usage</h1>
+  <form id="login" class="row" hidden><input id="key" type="password" placeholder="Stats key" aria-label="Stats key" required><button>Open</button><span id="login-error"></span></form>
+  <div id="app" style="display:grid;gap:32px" hidden>
+    <div class="row">
+      <select id="days" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+      <select id="device" aria-label="Device"><option value="">All devices</option><option value="desktop">Desktop</option><option value="touch">Phone and tablet</option></select>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <section><h2>How far people get</h2><p class="note">Share of visits that reached each step at least once.</p><div class="scroll"><table id="funnel"></table></div></section>
+    <section><h2>Time per screen</h2><p class="note">Active time only: hidden tabs and pauses over a minute do not count. "Left here" is the share of visits to that screen where it was the last thing seen. "Ignored" keys did nothing in the game.</p><div class="scroll"><table id="screens"></table></div></section>
+    <section><h2>Where people click in the game picture</h2><p class="note">The game has no mouse control, so each click here is someone expecting it to work.</p>
+      <select id="heat-screen" aria-label="Game screen"></select><div id="heat"></div></section>
+    <section><h2>What people click</h2><div class="scroll"><table id="targets"></table></div></section>
+  </div>
+</main>
+<div id="tip" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = { splash: 'Splash screen', main_menu: 'Main menu', options: 'Options', run_setup: 'Run setup', round: 'Playing a round',
+  round_end: 'Round won', shop: 'Shop', blind_select: 'Blind select', lose: 'Game over', win: 'Run won', help: 'Controls card',
+  loading: 'Loading', problem: 'Error card', paused: 'Paused', emulator_popup: 'Emulator popup', emulator_settings: 'Emulator settings', game: 'Game (old version)' };
+const nice = s => NAMES[s] || s;
+const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '-';
+const time = ms => ms == null ? '-' : ms < 60000 ? (ms / 1000).toFixed(ms < 10000 ? 1 : 0) + ' s' : ms < 3600000 ? (ms / 60000).toFixed(1) + ' min' : (ms / 3600000).toFixed(1) + ' h';
+let data;
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function table(id, heads, rows) {
+  const t = $(id); t.replaceChildren();
+  const hr = t.createTHead().insertRow();
+  heads.forEach(h => hr.append(el('th', h.name, h.cls)));
+  const body = t.createTBody();
+  if (!rows.length) { body.insertRow().append(el('td', 'No data yet')); return; }
+  rows.forEach(r => { const tr = body.insertRow(); r.forEach((c, i) => {
+    const td = tr.insertCell(); if (heads[i].cls) td.className = heads[i].cls;
+    if (heads[i].cls === 'bar') { const b = el('i'); b.style.width = 70 * c.share + '%'; td.append(b, c.text); } else td.textContent = c;
+  }); });
+}
+function heat() {
+  const cells = data.clicks.filter(c => c.screen === $('heat-screen').value);
+  const max = Math.max(1, ...cells.map(c => c.n));
+  const at = new Map(cells.map(c => [c.cy * 30 + c.cx, c]));
+  $('heat').replaceChildren(...Array.from({ length: 600 }, (_, i) => {
+    const c = at.get(i), e = el('i');
+    if (c) { e.style.background = `color-mix(in oklab, var(--bar) ${20 + 80 * c.n / max}%, var(--empty))`; e.dataset.tip = `${c.n} clicks, ${c.sessions} visits`; }
+    return e;
+  }));
+}
+function render() {
+  const t = data.totals[0], by = Object.fromEntries(data.screens.map(s => [s.screen, s]));
+  $('tiles').replaceChildren(...[[t.sessions, 'visits'], [pct(t.started, t.sessions), 'got the game running'], [time(t.median_load), 'typical loading time'], [time(t.median_ms), 'typical active time']]
+    .map(([v, l]) => { const d = el('div', null, 'tile'); d.append(el('b', v), el('span', l)); return d; }));
+  const reached = s => by[s]?.sessions || 0;
+  const ante2 = data.antes.filter(a => a.ante >= 2).reduce((n, a) => n + a.n, 0);
+  const steps = [['Opened the page', t.sessions], ['Game running', t.started], ['Run setup', reached('run_setup')], ['Played a round', reached('round')], ['Shop', reached('shop')], ['Ante 2 or later', ante2], ['Won a run', reached('win')]];
+  table('funnel', [{ name: 'Step' }, { name: 'Share of visits', cls: 'bar' }, { name: 'Visits', cls: 'num' }],
+    steps.map(([n, v]) => [n, { share: t.sessions ? v / t.sessions : 0, text: pct(v, t.sessions) }, v]));
+  const total = data.screens.reduce((n, s) => n + s.ms, 0);
+  const top = Math.max(1, ...data.screens.map(s => s.ms));
+  table('screens', [{ name: 'Screen' }, { name: 'Share of all time', cls: 'bar' }, { name: 'Typical stay', cls: 'num' }, { name: 'Times opened', cls: 'num' }, { name: 'Left here', cls: 'num' }, { name: 'Most pressed' }],
+    data.screens.map(s => [nice(s.screen), { share: s.ms / top, text: pct(s.ms, total) }, time(s.median_ms), s.visits, pct(s.quits, s.sessions),
+      data.keys.filter(k => k.screen === s.screen).slice(0, 4).map(k => k.key + ' ' + k.n).join(', ')]));
+  table('targets', [{ name: 'Target' }, { name: 'Clicks', cls: 'num' }, { name: 'Visits', cls: 'num' }], data.targets.map(x => [x.target, x.n, x.sessions]));
+  const sums = {}; data.clicks.forEach(c => sums[c.screen] = (sums[c.screen] || 0) + c.n);
+  const old = $('heat-screen').value;
+  $('heat-screen').replaceChildren(...Object.entries(sums).sort((a, b) => b[1] - a[1]).map(([s, n]) => { const o = el('option', `${nice(s)} (${n} clicks)`); o.value = s; return o; }));
+  if (sums[old]) $('heat-screen').value = old;
+  if (!$('heat-screen').value) $('heat-screen').append(el('option', 'No clicks yet'));
+  heat();
+}
+async function load() {
+  const key = localStorage.getItem('stats-key');
+  let r = null;
+  if (key) r = await fetch(`/stats?days=${$('days').value}&device=${$('device').value}`, { headers: { Authorization: 'Bearer ' + key } });
+  const ok = r?.ok;
+  $('login').hidden = ok; $('app').hidden = !ok;
+  if (!ok) { $('login-error').textContent = !r ? '' : r.status === 401 ? 'Wrong key' : 'Could not load the data (' + r.status + ')'; return; }
+  data = await r.json(); render();
+}
+$('login').addEventListener('submit', e => { e.preventDefault(); localStorage.setItem('stats-key', $('key').value.trim()); load(); });
+$('days').addEventListener('change', load); $('device').addEventListener('change', load); $('heat-screen').addEventListener('change', heat);
+$('heat').addEventListener('pointermove', e => { const tip = e.target.dataset.tip; $('tip').hidden = !tip; if (tip) { $('tip').textContent = tip; $('tip').style.left = Math.min(e.clientX + 12, innerWidth - 170) + 'px'; $('tip').style.top = e.clientY + 14 + 'px'; } });
+$('heat').addEventListener('pointerleave', () => $('tip').hidden = true);
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+name = "balatro-usage"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://outblade.github.io"
+
+[triggers]
+crons = ["17 4 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "balatro-usage"
+database_id = "24a796c0-a030-47a6-adc6-722b1576e822"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = false

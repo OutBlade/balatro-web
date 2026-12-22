@@ -115,6 +115,22 @@ The bundled `balatro-gba-0.2.3.gba` is the unmodified upstream release asset (5,
 
 ---
 
+## Usage statistics
+
+To find out which menus are confusing, the page counts clicks, button presses and the time spent on each screen ([`usage.js`](usage.js)). It sets no cookies, stores no visitor ID, and keeps no IP addresses or typed text; every page load is a new anonymous visit. Records are deleted after 180 days. You can turn it off in the controls card (`H`), and browsers that send Do Not Track or Global Privacy Control are never counted.
+
+The collector and its dashboard are in [`analytics/`](analytics): a Cloudflare Worker with a D1 database.
+
+```sh
+cd analytics
+npx wrangler d1 create balatro-usage                                      # put the ID in wrangler.toml
+npx wrangler d1 execute balatro-usage --remote --file schema.sql
+npx wrangler deploy                                                       # put the URL + /e in index.html, data-endpoint
+npx wrangler secret put STATS_KEY                                         # password for the dashboard
+```
+
+---
+
 ## Found a bug? Have an idea?
 
 [Open an issue](https://github.com/OutBlade/balatro-web/issues) - gameplay bugs in the demake itself belong upstream at [GBALATRO/balatro-gba](https://github.com/GBALATRO/balatro-gba/issues), while anything about the browser wrapper (controls, scaling, saving, mobile) belongs here.
