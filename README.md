@@ -15,6 +15,8 @@
 
 *Click the image to play*
 
+**New: [DOOM Ghost](https://github.com/OutBlade/doom-ghost)**, race an AI through DOOM's first level in your browser. [Play it here](https://outblade.github.io/doom-ghost/)
+
 </div>
 
 ---
